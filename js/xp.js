@@ -2,6 +2,7 @@
 import { html, useEffect, useRef, useState } from '../vendor/preact-htm.js';
 import { Bar, useApp } from './ui.js';
 import { XP_PER_TICK, levelOf, totalXp } from './model.js';
+import { ROWS, cellsOf, pixelShape } from './pixel.js';
 
 const FLIGHT = 700;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,79 +47,203 @@ export const flyXp = (from) => {
   }
 };
 
-const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const BANG = 750; // ms until the old number bursts
-const LENGTH = 2700;
+/* ---------- level up ---------- */
 
-/** Full screen moment: the old number trembles, shatters, and the new one comes out of the blast. */
+const BANG = 1100; // the old number bursts
+const SLAM = 1560; // the new number hits the screen
+const LENGTH = 4400;
+const COLORS = ['#80ff20', '#c8ff5a', '#ffd23f', '#ff8a1f', '#ff4d3d', '#fff3c4'];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+const pixelSvg = (className, text) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  const { d, viewBox } = pixelShape(text);
+  svg.setAttribute('class', `pixel ${className}`);
+  svg.setAttribute('viewBox', viewBox);
+  svg.dataset.text = text;
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+};
+
+const shake = (elements, strength, duration, delay = 0) => {
+  const steps = Math.round(duration / 45);
+  const frames = Array.from({ length: steps + 1 }, (_, i) => {
+    const s = strength * (1 - i / steps);
+    const r = () => (Math.random() * 2 - 1) * s;
+    return { transform: `translate(${r()}px, ${r()}px) rotate(${r() / 14}deg)` };
+  });
+  for (const el of elements) el?.animate(frames, { duration, delay, composite: 'add' });
+};
+
+/**
+ * Full screen moment: the old number charges up, bursts into its blocks, the new one slams in
+ * and fireworks follow. Only one bright flash, so nothing strobes.
+ */
 const explode = (from, to) => {
   document.querySelector('.levelup')?.remove();
   const stage = document.createElement('div');
   stage.className = 'levelup';
   stage.setAttribute('aria-hidden', 'true');
-  const add = (className, text = '') => {
-    const el = Object.assign(document.createElement('span'), { className, textContent: text });
+  const add = (el, className) => {
+    if (className) el.className = className;
     stage.append(el);
     return el;
   };
-  const run = (el, frames, options) => el.animate(frames, { fill: 'both', easing: OUT, ...options });
+  const veil = add(document.createElement('span'), 'levelup-veil');
+  const rays = add(document.createElement('span'), 'levelup-rays');
+  const canvas = add(document.createElement('canvas'));
+  const oldNumber = add(pixelSvg('levelup-number', String(from)));
+  const newNumber = add(pixelSvg('levelup-number new', String(to)));
+  const title = add(document.createElement('div'), 'levelup-title');
+  for (const char of 'LEVEL UP') title.append(char === ' ' ? document.createElement('i') : pixelSvg('', char));
+  const flash = add(document.createElement('span'), 'levelup-flash');
   document.body.append(stage);
 
-  run(add('levelup-veil'), [{ opacity: 0 }, { opacity: 0.94, offset: 0.1 }, { opacity: 0.94, offset: 0.82 }, { opacity: 0 }], {
-    duration: LENGTH, easing: 'linear',
-  });
+  const w = innerWidth;
+  const h = innerHeight;
+  const ratio = Math.min(2, devicePixelRatio || 1);
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  const reach = Math.hypot(w, h) / 2;
+  const run = (el, frames, options) => el.animate(frames, { fill: 'both', ...options });
 
-  const old = add('levelup-number', from);
-  const shake = [0, -6, 7, -9, 10, -12, 13].map((x, i) => ({
-    transform: `translate(${x}px, ${i % 2 ? 4 : -4}px) rotate(${x / 4}deg) scale(${1 + i * 0.04})`, opacity: 1, offset: 0.3 + i * 0.11,
-  }));
-  run(old, [{ transform: 'scale(0.5)', opacity: 0, offset: 0 }, ...shake, { transform: 'scale(1.26)', opacity: 1, offset: 0.99 }, { transform: 'scale(1.26)', opacity: 0, offset: 1 }], {
-    duration: BANG, easing: 'linear',
-  }).finished.then(() => old.remove(), () => {});
+  /* the page and the numbers */
+  const page = [document.querySelector('main'), ...document.querySelectorAll('.brand, .xp, .top nav')];
+  const wobble = [...page, canvas, title];
+  shake(page, 5, BANG);
+  shake(wobble, 34, 900, BANG);
+  shake(wobble, 26, 700, SLAM);
+  for (const t of [2150, 2550, 2950]) shake(wobble, 11, 360, t);
 
-  // Shards: the old number again, cut into wedges that fly apart.
-  const reach = Math.hypot(innerWidth, innerHeight) / 2;
-  const wedges = 10;
-  for (let i = 0; i < wedges; i++) {
-    const [a, b] = [i, i + 1].map((n) => (n / wedges) * Math.PI * 2);
-    const edge = (angle) => `${50 + Math.cos(angle) * 90}% ${50 + Math.sin(angle) * 90}%`;
-    const shard = add('levelup-number', from);
-    shard.style.clipPath = `polygon(50% 50%, ${edge(a)}, ${edge(b)})`;
-    const mid = (a + b) / 2;
-    const far = reach * (0.6 + (i % 3) * 0.2);
-    run(shard, [
-      { transform: 'scale(1.26)', opacity: 1 },
-      { transform: `translate(${Math.cos(mid) * far}px, ${Math.sin(mid) * far}px) rotate(${i % 2 ? 160 : -160}deg) scale(0.7)`, opacity: 0 },
-    ], { duration: 1100, delay: BANG, fill: 'forwards' });
-    shard.animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: BANG });
-  }
-
-  for (let i = 0; i < 2; i++)
-    run(add('levelup-ring'), [{ transform: 'scale(0)', opacity: 0.9 }, { transform: `scale(${(reach * 2.2) / 100})`, opacity: 0 }], {
-      duration: 1100, delay: BANG + i * 140,
-    });
-
-  for (let i = 0; i < 72; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const far = reach * (0.25 + Math.random() * 0.85);
-    const [x, y] = [Math.cos(angle) * far, Math.sin(angle) * far];
-    const size = 0.5 + Math.random() * 1.3;
-    run(add('levelup-spark'), [
-      { transform: 'scale(0)', opacity: 1 },
-      { transform: `translate(${x * 0.85}px, ${y * 0.85}px) scale(${size})`, opacity: 1, offset: 0.6 },
-      { transform: `translate(${x}px, ${y + 48}px) scale(${size * 0.3})`, opacity: 0 },
-    ], { duration: 1100 + Math.random() * 500, delay: BANG });
-  }
-
-  const label = add('levelup-label', 'Level');
-  run(label, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: LENGTH, easing: 'linear' });
-  run(add('levelup-number new', to), [
-    { transform: 'scale(0.1)', opacity: 0 },
-    { transform: 'scale(1.35)', opacity: 1, offset: 0.16 },
-    { transform: 'scale(1.1)', opacity: 1, offset: 0.36 },
-    { transform: 'scale(1.1)', opacity: 1, offset: 0.8 },
+  run(veil, [{ opacity: 0 }, { opacity: 0.8, offset: 0.12 }, { opacity: 0.8, offset: 0.84 }, { opacity: 0 }], { duration: LENGTH });
+  run(oldNumber, [
+    { transform: 'scale(0.2)', opacity: 0 },
+    ...Array.from({ length: 20 }, (_, i) => {
+      const s = 2 + i * 1.1;
+      return { transform: `translate(${i % 2 ? s : -s}px, ${i % 3 ? s / 2 : -s / 2}px) rotate(${i % 2 ? s / 3 : -s / 3}deg) scale(${0.8 + i * 0.025})`, opacity: 1, offset: 0.14 + i * 0.044 };
+    }),
+    { transform: 'scale(1.3)', opacity: 1, offset: 0.99 },
     { transform: 'scale(1.3)', opacity: 0 },
-  ], { duration: LENGTH - BANG - 60, delay: BANG + 60, easing: 'ease-out' }).finished.then(() => stage.remove(), () => {});
+  ], { duration: BANG });
+  run(flash, [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0 }], { duration: 480, delay: BANG - 40 });
+  run(rays, [
+    { transform: 'rotate(0deg) scale(0.2)', opacity: 0 },
+    { transform: 'rotate(30deg) scale(1)', opacity: 0.5, offset: 0.2 },
+    { transform: 'rotate(110deg) scale(1)', opacity: 0.5, offset: 0.8 },
+    { transform: 'rotate(140deg) scale(1.2)', opacity: 0 },
+  ], { duration: LENGTH - SLAM, delay: SLAM });
+  run(newNumber, [
+    { transform: 'scale(7) rotate(-14deg)', opacity: 0, easing: 'ease-in' },
+    { transform: 'scale(0.82) rotate(0deg)', opacity: 1, offset: 0.08, easing: 'ease-out' },
+    { transform: 'scale(1.25) rotate(3deg)', opacity: 1, offset: 0.16 },
+    ...[1, 1.14, 1, 1.14, 1, 1.14, 1].map((s, i) => ({ transform: `scale(${s}) rotate(${i % 2 ? -3 : 3}deg)`, opacity: 1, offset: 0.25 + i * 0.09 })),
+    { transform: 'scale(1.1)', opacity: 1, offset: 0.86 },
+    { transform: 'scale(1.9)', opacity: 0 },
+  ], { duration: LENGTH - SLAM + 180, delay: SLAM - 180 });
+  [...title.children].forEach((el, i) => {
+    run(el, [{ transform: 'translateY(-60vh) rotate(-40deg)', opacity: 0 }, { transform: 'translateY(12px)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], {
+      duration: 420, delay: SLAM + 120 + i * 55, easing: 'ease-out',
+    });
+    el.animate([{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 420, delay: SLAM + 760 + i * 55, iterations: 4 });
+  });
+  run(title, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: LENGTH - 640 });
+
+  /* blocks, sparks and shock waves */
+  const bits = [];
+  const rings = [];
+  const [cx, cy] = [w / 2, h / 2];
+  const boom = (x, y, count, power, colors = COLORS) => {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const v = power * (0.15 + Math.random());
+      bits.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, size: 4 + Math.random() * 12, color: pick(colors), life: 0, max: 0.8 + Math.random() * 1.1, spin: Math.random() * 12 - 6 });
+    }
+  };
+  const ring = (x, y, speed, color) => rings.push({ x, y, r: 0, speed, color });
+  const crowd = w < 641 ? 0.6 : 1;
+  const events = [
+    [BANG, () => {
+      const { cells, width } = cellsOf(from);
+      const cell = oldNumber.clientHeight / (ROWS + 2);
+      for (const [x, y] of cells) {
+        const dx = (x + 0.5 - width / 2) * cell;
+        const dy = (y + 0.5 - ROWS / 2) * cell;
+        const v = 5 + Math.random() * 5;
+        bits.push({ x: cx + dx * 1.3, y: cy + dy * 1.3, vx: dx * v, vy: dy * v - 260, size: cell * 1.3, color: '#80ff20', life: 0, max: 1.8, spin: Math.random() * 10 - 5, block: true });
+      }
+      boom(cx, cy, 260 * crowd, reach * 1.9);
+      ['#ffffff', '#80ff20', '#ffd23f'].forEach((c, i) => ring(cx, cy, reach * (2.6 - i * 0.6), c));
+    }],
+    [SLAM, () => { boom(cx, cy, 160 * crowd, reach * 1.5); ring(cx, cy, reach * 2.2, '#ff8a1f'); }],
+    ...[1900, 2150, 2350, 2550, 2750, 2950, 3150, 3350].map((t, i) => [t, () => {
+      const x = w * (i % 2 ? 0.62 + Math.random() * 0.33 : 0.05 + Math.random() * 0.33);
+      const y = h * (0.12 + Math.random() * 0.6);
+      boom(x, y, 60 * crowd, reach * 0.75, [pick(COLORS), pick(COLORS), '#ffffff']);
+      ring(x, y, reach * 0.8, pick(COLORS));
+    }]),
+  ];
+  const start = performance.now();
+  let last = start;
+  const draw = (now) => {
+    if (!stage.isConnected) return;
+    const time = now - start;
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000);
+    last = now;
+    while (events.length && events[0][0] <= time) events.shift()[1]();
+    // charge: sparks are pulled into the old number
+    if (time < BANG - 150)
+      for (let i = 0; i < 3; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        bits.push({ x: cx + Math.cos(angle) * reach, y: cy + Math.sin(angle) * reach, pull: true, size: 5 + Math.random() * 7, color: pick(COLORS), life: 0, max: 0.5, spin: 0, vx: -Math.cos(angle) * reach * 2, vy: -Math.sin(angle) * reach * 2 });
+      }
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, w, h);
+    for (const r of rings) {
+      r.r += r.speed * dt;
+      const left = 1 - r.r / (r.speed * 0.8);
+      if (left <= 0) continue;
+      ctx.globalAlpha = left;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 4 + 22 * left;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    let alive = 0;
+    for (const p of bits) {
+      p.life += dt;
+      if (p.life >= p.max) continue;
+      bits[alive++] = p;
+      if (!p.pull) {
+        const drag = 1 - 1.6 * dt;
+        p.vx *= drag;
+        p.vy = p.vy * drag + 620 * dt;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      ctx.globalAlpha = Math.min(1, (1 - p.life / p.max) * 2);
+      ctx.fillStyle = p.color;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin * p.life);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      if (p.block) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1a2b08';
+        ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      }
+      ctx.restore();
+    }
+    bits.length = alive;
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  setTimeout(() => stage.remove(), LENGTH);
 };
 
 export const XpBar = () => {
@@ -152,10 +277,12 @@ export const XpBar = () => {
     if (up) explode(old, level);
   }, [shown]);
 
+  const shape = pixelShape(level);
   return html`
     <div class="xp" ref=${ref}>
-      <b>${t.level(level)}</b>
-      <span role="progressbar" aria-label=${t.level(level + 1)} aria-valuemin="0" aria-valuemax=${need} aria-valuenow=${into}>
+      <span class="sr">${t.level(level)}</span>
+      <span class="xp-gauge" role="progressbar" aria-label=${t.level(level + 1)} aria-valuemin="0" aria-valuemax=${need} aria-valuenow=${into}>
+        <svg class="pixel" viewBox=${shape.viewBox} aria-hidden="true"><path d=${shape.d} /></svg>
         <${Bar} key=${level} value=${into / need} />
       </span>
       <span class="tabular">${into}/${need} XP</span>

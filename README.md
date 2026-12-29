@@ -14,7 +14,7 @@ Keep up the habits you want and drop the ones you don't. Runs in the browser, ne
 - **Fair counting.** Today stays open until the day is over. Only then does a missing tick count as not done or as a relapse. Past days can be filled in later.
 - **Fixed days or a weekly goal.** Every day, only on the weekdays you choose, or a number of times per week on any days. A weekly goal is only missed once the week is over. Changing the plan later does not rewrite your history.
 - **Statistics.** Success rate by week, month and year, positive and bad habits separately, calendar, current and longest streak per habit.
-- **ADHD mode.** Optional, in the settings. Warm colors, 10 XP for every tick that fly into your level, a full-screen level-up, and levels that take a little more each time.
+- **ADHD mode.** Optional, in the settings. Warm colors, 10 XP for every tick that fly into your level, a pixel XP bar, a loud full-screen level-up, and levels that take a little more each time.
 - **Yours to adjust.** German and English, light and dark, week starting on Monday or Sunday.
 - **Installable and offline.** Add it to your home screen and it works without a connection.
 

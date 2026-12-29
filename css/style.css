@@ -197,24 +197,32 @@ button:disabled { cursor: default; opacity: 0.4; }
 [data-mode='adhd'] .top { position: sticky; top: 0; z-index: 5; gap: 16px; background: var(--page); box-shadow: 0 0 0 100vmax var(--page); clip-path: inset(0 -100vmax); }
 [data-mode='adhd'] .day aside { top: 96px; }
 .xp { display: flex; align-items: center; gap: 12px; margin-inline: auto 0; font-size: 0.875rem; white-space: nowrap; }
-.xp b { font-weight: 500; font-size: 1rem; }
-.xp .bar { width: 120px; height: 8px; border-radius: 8px; }
 .xp .tabular { color: var(--text-2); }
+/* Pixel look: segmented green bar with the level number on top of it */
+.pixel { display: block; overflow: visible; shape-rendering: crispEdges; }
+.pixel path { fill: #80ff20; stroke: #14210a; stroke-width: 2; stroke-linejoin: miter; paint-order: stroke; }
+.xp-gauge { position: relative; display: block; width: 184px; padding-top: 18px; }
+.xp-gauge .pixel { position: absolute; z-index: 1; top: -4px; left: 50%; height: 27px; transform: translateX(-50%); }
+.xp-gauge .bar { position: relative; height: 12px; border: 2px solid #14210a; border-radius: 0; background: linear-gradient(#4b5140 50%, #33382b 50%); }
+.xp-gauge .bar i { border-radius: 0; background: linear-gradient(#c6ff7d 25%, #80ff20 25% 62%, #4fae0c 62%); }
+.xp-gauge .bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 8px, #14210a 8px 10px); }
 .xp-spark, .xp-label { position: fixed; z-index: 40; pointer-events: none; }
-.xp-spark { width: 10px; height: 10px; border-radius: 50%; background: var(--good-mark); }
-.xp-spark:nth-of-type(even) { background: var(--bad-mark); }
+.xp-spark { width: 12px; height: 12px; background: #80ff20; border: 2px solid #14210a; }
+.xp-spark:nth-of-type(even) { background: #e2ff5a; }
 .xp-label { font-weight: 600; color: var(--good-ink); white-space: nowrap; }
 
-.levelup { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+#app { overflow-x: clip; }
+.levelup { position: fixed; inset: 0; z-index: 50; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; pointer-events: none; }
 .levelup > * { grid-area: 1 / 1; }
-.levelup-veil { width: 100%; height: 100%; background: var(--page); }
-.levelup-number { padding: 0 0.15em; font-size: min(18rem, 48vw); line-height: 1; font-weight: 600; color: var(--button); font-variant-numeric: tabular-nums; }
-.levelup-number.new { color: var(--good-ink); }
-.levelup-label { margin-bottom: min(24rem, 66vw); font-size: 2rem; font-weight: 500; color: var(--text-2); }
-.levelup-ring { width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, transparent 52%, var(--good-mark) 70%, transparent 71%); }
-.levelup-spark { width: 14px; height: 14px; border-radius: 50%; background: var(--good-mark); }
-.levelup-spark:nth-of-type(3n) { background: var(--bad-mark); }
-.levelup-spark:nth-of-type(3n + 1) { background: var(--button); }
+.levelup canvas { width: 100%; height: 100%; }
+.levelup-veil, .levelup-flash { width: 100%; height: 100%; background: #1a130d; }
+.levelup-flash { background: #fff6d6; }
+.levelup-rays { position: absolute; top: 50%; left: 50%; margin: -100vmax 0 0 -100vmax; width: 200vmax; height: 200vmax; border-radius: 50%; background: repeating-conic-gradient(rgb(255 210 63 / 0.5) 0 9deg, transparent 9deg 24deg); mask: radial-gradient(circle, #000 5%, transparent 55%); }
+.levelup-number { height: min(22rem, 52vw); max-width: 92vw; }
+.levelup-title { display: flex; gap: 4px; align-self: start; margin-top: max(9vh, 24px); }
+.levelup-title .pixel { height: min(6rem, 14vw); }
+.levelup-title .pixel path { fill: #ffd23f; }
+.levelup-title i { width: 3vw; }
 
 main { padding-block: 32px 96px; animation: enter 300ms var(--ease) backwards; }
 .notice {
@@ -460,7 +468,7 @@ em { font-style: normal; font-size: 0.875rem; color: var(--bad-ink); }
   .top, main, .notice { padding-inline: 16px; }
   .top { height: 56px; }
   .xp { gap: 8px; }
-  .xp .bar { width: 72px; }
+  .xp-gauge { width: 144px; }
   main { padding-block: 16px calc(112px + env(safe-area-inset-bottom)); }
   [data-mode='adhd'] .top { clip-path: none; box-shadow: none; }
   [data-mode='adhd'] .day aside { top: auto; }
