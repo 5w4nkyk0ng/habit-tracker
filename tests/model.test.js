@@ -166,6 +166,8 @@ test('XP come from ticks, including those of deleted habits', () => {
   const s = { ...state([habit()], ticked(['2026-03-01', '2026-03-02'])), banked: 3 };
   assert.equal(m.totalXp(s), 50);
   assert.equal(m.sanitize(s).banked, 3);
-  assert.equal(m.sanitize({ ...s, banked: -4 }).banked, 0);
+  assert.equal(m.sanitize({ ...s, banked: -4 }).banked, -2);
+  assert.equal(m.totalXp({ ...s, banked: -2 }), 0);
+  assert.equal(m.totalXp({ ...s, banked: -1 }), 10);
   assert.equal(m.sanitize({ ...s, settings: { adhd: true } }).settings.adhd, true);
 });

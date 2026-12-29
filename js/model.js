@@ -168,9 +168,12 @@ export const XP_PER_TICK = 10;
 /** XP needed to get from this level to the next: 50, 70, 90 ... */
 export const xpForLevel = (level) => 50 + (level - 1) * 20;
 
-/** XP follow from the history, so nothing has to be kept in sync. Ticks of deleted habits stay banked. */
-export const totalXp = (state) =>
-  XP_PER_TICK * Object.values(state.checks).reduce((sum, ids) => sum + ids.length, state.banked);
+export const countTicks = (checks) => Object.values(checks).reduce((sum, ids) => sum + ids.length, 0);
+/**
+ * XP follow from the history, so nothing has to be kept in sync. `banked` corrects the count:
+ * ticks of deleted habits are added, a reset subtracts everything collected so far.
+ */
+export const totalXp = (state) => XP_PER_TICK * Math.max(0, countTicks(state.checks) + state.banked);
 
 export const levelOf = (xp) => {
   let level = 1;
@@ -187,7 +190,7 @@ export const emptyState = () => ({
   categories: [],
   habits: [],
   checks: {},
-  banked: 0, // ticks of deleted habits, they keep counting as XP
+  banked: 0, // correction for XP, see totalXp
 });
 
 const isId = (v) => typeof v === 'string' && v.length > 0 && v.length <= 64;
@@ -208,7 +211,7 @@ export const sanitize = (raw) => {
   if ([0, 1].includes(s.weekStart)) out.settings.weekStart = s.weekStart;
 
   if (typeof s.adhd === 'boolean') out.settings.adhd = s.adhd;
-  if (Number.isSafeInteger(raw.banked) && raw.banked >= 0 && raw.banked < 1e7) out.banked = raw.banked;
+  if (Number.isSafeInteger(raw.banked) && Math.abs(raw.banked) < 1e7) out.banked = raw.banked;
 
   const catIds = new Set();
   for (const c of raw.categories) {
@@ -233,5 +236,6 @@ export const sanitize = (raw) => {
     const known = [...new Set(ids.filter((id) => habitIds.has(id)))];
     if (known.length) out.checks[day] = known;
   }
+  out.banked = Math.max(out.banked, -countTicks(out.checks));
   return out;
 };

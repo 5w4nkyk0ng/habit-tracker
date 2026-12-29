@@ -198,6 +198,7 @@ button:disabled { cursor: default; opacity: 0.4; }
 [data-mode='adhd'] .day aside { top: 96px; }
 .xp { display: flex; align-items: center; gap: 12px; margin-inline: auto 0; font-size: 0.875rem; white-space: nowrap; }
 .xp .tabular { color: var(--text-2); }
+.xp .icon-button { margin-left: -8px; }
 /* Pixel look: segmented green bar with the level number on top of it */
 .pixel { display: block; overflow: visible; shape-rendering: crispEdges; }
 .pixel path { fill: #80ff20; stroke: #14210a; stroke-width: 2; stroke-linejoin: miter; paint-order: stroke; }
@@ -502,6 +503,9 @@ em { font-style: normal; font-size: 0.875rem; color: var(--bad-ink); }
   .sheet { padding: 20px 16px; }
 }
 
+@media (min-width: 641px) and (max-width: 860px) { .xp-gauge { width: 124px; } }
+@media (min-width: 641px) and (max-width: 760px) { .xp .tabular { display: none; } }
+@media (max-width: 420px) { .xp-gauge { width: 114px; } }
 @media (max-width: 420px), (min-width: 641px) and (max-width: 860px) { [data-mode='adhd'] .brand span { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {

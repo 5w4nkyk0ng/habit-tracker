@@ -3,12 +3,12 @@ import { App, Icon, Menu } from './ui.js';
 import { TodayView } from './today.js';
 import { XpBar, flyXp } from './xp.js';
 import { StatsView } from './stats.js';
-import { CategoryDialog, ClearDialog, HabitDialog, ImportDialog, SettingsDialog } from './dialogs.js';
+import { CategoryDialog, ClearDialog, HabitDialog, ImportDialog, ResetXpDialog, SettingsDialog } from './dialogs.js';
 import { makeI18n, resolveLang } from './i18n.js';
 import { todayKey } from './model.js';
 import * as store from './store.js';
 
-const dialogs = { category: CategoryDialog, habit: HabitDialog, settings: SettingsDialog, import: ImportDialog, clear: ClearDialog };
+const dialogs = { category: CategoryDialog, habit: HabitDialog, settings: SettingsDialog, import: ImportDialog, clear: ClearDialog, resetXp: ResetXpDialog };
 const viewFromHash = () => (location.hash === '#stats' ? 'stats' : 'today');
 
 const Mark = () => html`

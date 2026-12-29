@@ -1,6 +1,6 @@
 // ADHD mode: the level display in the header and the XP that fly into it.
 import { html, useEffect, useRef, useState } from '../vendor/preact-htm.js';
-import { Bar, useApp } from './ui.js';
+import { Bar, Icon, useApp } from './ui.js';
 import { XP_PER_TICK, levelOf, totalXp } from './model.js';
 import { ROWS, cellsOf, pixelShape } from './pixel.js';
 
@@ -247,7 +247,7 @@ const explode = (from, to) => {
 };
 
 export const XpBar = () => {
-  const { state, t, notify } = useApp();
+  const { state, t, notify, openDialog } = useApp();
   const xp = totalXp(state);
   const latest = useRef(xp);
   const before = useRef(xp);
@@ -286,5 +286,7 @@ export const XpBar = () => {
         <${Bar} key=${level} value=${into / need} />
       </span>
       <span class="tabular">${into}/${need} XP</span>
+      <button type="button" class="icon-button" aria-label=${t.resetXp} title=${t.resetXp} disabled=${xp === 0}
+        onClick=${() => openDialog({ type: 'resetXp' })}><${Icon} name="reset" /></button>
     </div>`;
 };

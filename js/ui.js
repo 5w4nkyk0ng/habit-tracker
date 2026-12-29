@@ -14,6 +14,7 @@ const paths = {
   up: html`<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />`,
   down: html`<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />`,
   trash: html`<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />`,
+  reset: html`<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />`,
   x: html`<path d="M18 6 6 18" /><path d="m6 6 12 12" />`,
   day: html`<path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" />`,
   stats: html`<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />`,

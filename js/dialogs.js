@@ -145,6 +145,12 @@ export const ClearDialog = ({ onClose }) => {
     onConfirm=${() => { store.clearAll(); notify(t.cleared); }} onClose=${onClose} />`;
 };
 
+export const ResetXpDialog = ({ onClose }) => {
+  const { t, notify } = useApp();
+  return html`<${ConfirmDialog} title=${t.resetXp} text=${t.resetXpText} action=${t.reset} danger
+    onConfirm=${() => { store.resetXp(); notify(t.xpReset); }} onClose=${onClose} />`;
+};
+
 const exportFile = (state, today) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: `habit-tracker-${today}.json` });

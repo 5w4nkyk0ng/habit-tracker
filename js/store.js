@@ -1,5 +1,5 @@
 // Keeps the state in memory and mirrors it to localStorage. Nothing leaves the browser.
-import { emptyState, sanitize, withPlan } from './model.js';
+import { countTicks, emptyState, sanitize, withPlan } from './model.js';
 
 const KEY = 'habit-tracker';
 const listeners = new Set();
@@ -71,8 +71,12 @@ export const toggle = (day, habitId) => {
   const next = ids.includes(habitId) ? ids.filter((id) => id !== habitId) : [...ids, habitId];
   const checks = { ...state.checks, [day]: next };
   if (!next.length) delete checks[day];
-  commit({ ...state, checks });
+  // After a reset, removing an old tick must not leave a debt that swallows the next ticks.
+  commit({ ...state, checks, banked: Math.max(state.banked, -countTicks(checks)) });
 };
+
+/** Starts again at level 1. Habits and history stay. */
+export const resetXp = () => commit({ ...state, banked: -countTicks(state.checks) });
 
 export const setSetting = (key, value) => commit({ ...state, settings: { ...state.settings, [key]: value } });
 
