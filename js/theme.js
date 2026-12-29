@@ -1,15 +1,16 @@
 // Runs before the first paint so the page never flashes in the wrong theme.
 (function () {
   var media = matchMedia('(prefers-color-scheme: dark)');
-  window.applyTheme = function (setting) {
+  window.applyTheme = function (setting, adhd) {
     var dark = setting === 'dark' || (setting !== 'light' && media.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.mode = adhd ? 'adhd' : 'calm';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#141413' : '#f7f7f5';
+    if (meta) meta.content = adhd ? (dark ? '#1a130d' : '#fbf3e7') : dark ? '#141413' : '#f7f7f5';
   };
-  var setting = 'auto';
+  var settings = {};
   try {
-    setting = JSON.parse(localStorage.getItem('habit-tracker')).settings.theme;
+    settings = JSON.parse(localStorage.getItem('habit-tracker')).settings || {};
   } catch (e) {}
-  window.applyTheme(setting);
+  window.applyTheme(settings.theme, settings.adhd === true);
 })();

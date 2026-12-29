@@ -162,15 +162,32 @@ export const streaks = (state, habit, today) => {
 export const firstDay = (state, fallback) =>
   state.habits.reduce((min, h) => (h.start < min ? h.start : min), fallback);
 
+/* ---------- XP and levels (ADHD mode) ---------- */
+
+export const XP_PER_TICK = 10;
+/** XP needed to get from this level to the next: 50, 70, 90 ... */
+export const xpForLevel = (level) => 50 + (level - 1) * 20;
+
+/** XP follow from the history, so nothing has to be kept in sync. Ticks of deleted habits stay banked. */
+export const totalXp = (state) =>
+  XP_PER_TICK * Object.values(state.checks).reduce((sum, ids) => sum + ids.length, state.banked);
+
+export const levelOf = (xp) => {
+  let level = 1;
+  while (xp >= xpForLevel(level)) xp -= xpForLevel(level++);
+  return { level, into: xp, need: xpForLevel(level) };
+};
+
 /* ---------- state shape ---------- */
 
 export const VERSION = 2; // 2 added weekly goals
 export const emptyState = () => ({
   version: VERSION,
-  settings: { lang: 'auto', theme: 'auto', weekStart: 1 },
+  settings: { lang: 'auto', theme: 'auto', weekStart: 1, adhd: false },
   categories: [],
   habits: [],
   checks: {},
+  banked: 0, // ticks of deleted habits, they keep counting as XP
 });
 
 const isId = (v) => typeof v === 'string' && v.length > 0 && v.length <= 64;
@@ -189,6 +206,9 @@ export const sanitize = (raw) => {
   if (['auto', 'de', 'en'].includes(s.lang)) out.settings.lang = s.lang;
   if (['auto', 'light', 'dark'].includes(s.theme)) out.settings.theme = s.theme;
   if ([0, 1].includes(s.weekStart)) out.settings.weekStart = s.weekStart;
+
+  if (typeof s.adhd === 'boolean') out.settings.adhd = s.adhd;
+  if (Number.isSafeInteger(raw.banked) && raw.banked >= 0 && raw.banked < 1e7) out.banked = raw.banked;
 
   const catIds = new Set();
   for (const c of raw.categories) {

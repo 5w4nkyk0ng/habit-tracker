@@ -1,6 +1,7 @@
 import { html, render, useCallback, useEffect, useMemo, useRef, useState } from '../vendor/preact-htm.js';
 import { App, Icon, Menu } from './ui.js';
 import { TodayView } from './today.js';
+import { XpBar, flyXp } from './xp.js';
 import { StatsView } from './stats.js';
 import { CategoryDialog, ClearDialog, HabitDialog, ImportDialog, SettingsDialog } from './dialogs.js';
 import { makeI18n, resolveLang } from './i18n.js';
@@ -51,12 +52,12 @@ const Root = () => {
   const { t } = i18n;
   useEffect(() => { document.documentElement.lang = lang; document.title = t.appName; }, [lang]);
   useEffect(() => {
-    const apply = () => window.applyTheme(state.settings.theme);
+    const apply = () => window.applyTheme(state.settings.theme, state.settings.adhd);
     const media = matchMedia('(prefers-color-scheme: dark)');
     apply();
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
-  }, [state.settings.theme]);
+  }, [state.settings.theme, state.settings.adhd]);
 
   const notify = useCallback((text, undo) => {
     clearTimeout(toastTimer.current);
@@ -70,6 +71,7 @@ const Root = () => {
     openDialog: setDialog,
     openDay: (d) => { setDate(d); go('today'); },
     openMenu: (anchor, label, items) => setMenu((open) => (open?.anchor === anchor ? null : { anchor, label, items })),
+    earn: (from) => state.settings.adhd && flyXp(from),
     deleteWithUndo: (undo, text) => notify(text, undo),
   };
   const Active = dialog && dialogs[dialog.type];
@@ -79,7 +81,8 @@ const Root = () => {
   return html`
     <${App.Provider} value=${ctx}>
       <header class="top">
-        <p class="brand"><${Mark} />${t.appName}</p>
+        <p class="brand"><${Mark} /><span>${t.appName}</span></p>
+        ${state.settings.adhd && html`<${XpBar} />`}
         <nav>
           ${link('today', 'day', t.today)}
           ${link('stats', 'stats', t.stats)}

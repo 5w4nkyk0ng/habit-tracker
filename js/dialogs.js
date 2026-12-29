@@ -154,7 +154,7 @@ const exportFile = (state, today) => {
 
 export const SettingsDialog = ({ onClose }) => {
   const { state, today, i18n, t, notify, openDialog } = useApp();
-  const { lang, theme, weekStart } = state.settings;
+  const { lang, theme, weekStart, adhd } = state.settings;
   const importFile = async (e) => {
     const [file] = e.target.files;
     e.target.value = '';
@@ -178,6 +178,11 @@ export const SettingsDialog = ({ onClose }) => {
         <div class="setting"><span>${t.weekStart}</span>
           <${Choice} label=${t.weekStart} name="weekStart" value=${weekStart} onChange=${(v) => store.setSetting('weekStart', v)}
             options=${[1, 0].map((d) => [d, weekdayName(i18n, d, 'long')])} /></div>
+        <label class="setting switch">
+          <span>${t.adhd}<small class="muted">${t.adhdHint}</small></span>
+          <input type="checkbox" role="switch" checked=${adhd} onChange=${() => store.setSetting('adhd', !adhd)} />
+          <i aria-hidden="true"></i>
+        </label>
         <section class="data">
           <h3>${t.data}</h3>
           <p class="muted">${t.dataText}</p>

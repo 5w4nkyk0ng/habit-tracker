@@ -112,14 +112,15 @@ const removeHabits = (ids) => {
     if (keep.length) checks[day] = keep;
     if (gone.length) oldChecks.push([day, gone]);
   }
+  const ticks = oldChecks.reduce((sum, [, gone]) => sum + gone.length, 0);
   const restore = (s) => {
     let habits = s.habits;
     for (const { habit, index } of removed) habits = insertAt(habits, index, habit);
     const merged = { ...s.checks };
     for (const [day, gone] of oldChecks) merged[day] = [...(merged[day] || []), ...gone];
-    return { ...s, habits, checks: merged };
+    return { ...s, habits, checks: merged, banked: s.banked - ticks };
   };
-  return { next: { ...state, habits: state.habits.filter((h) => !ids.has(h.id)), checks }, restore };
+  return { next: { ...state, habits: state.habits.filter((h) => !ids.has(h.id)), checks, banked: state.banked + ticks }, restore };
 };
 
 /** Both delete functions return an undo function that puts back only what was removed. */

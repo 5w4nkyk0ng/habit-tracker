@@ -154,3 +154,18 @@ test('weekly goals survive export and import, invalid ones do not', () => {
   assert.equal(m.sanitize({ ...s, version: 1 }).version, m.VERSION);
   assert.equal(m.sanitize(state([goal(9)])).habits.length, 0);
 });
+
+test('levels take more XP each time', () => {
+  assert.deepEqual(m.levelOf(0), { level: 1, into: 0, need: 50 });
+  assert.deepEqual(m.levelOf(49), { level: 1, into: 49, need: 50 });
+  assert.deepEqual(m.levelOf(50), { level: 2, into: 0, need: 70 });
+  assert.deepEqual(m.levelOf(125), { level: 3, into: 5, need: 90 });
+});
+
+test('XP come from ticks, including those of deleted habits', () => {
+  const s = { ...state([habit()], ticked(['2026-03-01', '2026-03-02'])), banked: 3 };
+  assert.equal(m.totalXp(s), 50);
+  assert.equal(m.sanitize(s).banked, 3);
+  assert.equal(m.sanitize({ ...s, banked: -4 }).banked, 0);
+  assert.equal(m.sanitize({ ...s, settings: { adhd: true } }).settings.adhd, true);
+});

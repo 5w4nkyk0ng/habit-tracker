@@ -79,7 +79,7 @@ const WeekStrip = () => {
 };
 
 const Habit = ({ habit, visible }) => {
-  const { state, date, today, i18n, t, openMenu, openDialog, deleteWithUndo } = useApp();
+  const { state, date, today, i18n, t, openMenu, openDialog, deleteWithUndo, earn } = useApp();
   const { days, times } = m.planOn(habit, date);
   const goal = m.isFlexible(habit, date);
   const due = goal || m.isDue(habit, date);
@@ -114,7 +114,8 @@ const Habit = ({ habit, visible }) => {
     <li class=${`habit ${due ? habit.type : 'resting'} ${due && done ? 'done' : ''}`} data-flip=${habit.id}>
       ${due
         ? html`
-          <button type="button" class="habit-main" role="checkbox" aria-checked=${done} onClick=${() => store.toggle(date, habit.id)}>
+          <button type="button" class="habit-main" role="checkbox" aria-checked=${done}
+            onClick=${(e) => { store.toggle(date, habit.id); if (!done) earn(e.currentTarget.querySelector('.box')); }}>
             <span class="box"><${Tick} on=${done} /></span>
             ${text}
             ${streak && html`<span class="streak">${streak}</span>`}
