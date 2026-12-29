@@ -1,5 +1,5 @@
 // Network first, cache as fallback: online you always get the current version, offline the app still opens.
-const CACHE = 'habit-tracker-v3';
+const CACHE = 'habit-tracker-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'vendor/preact-htm.js',
   'js/app.js', 'js/dialogs.js', 'js/i18n.js', 'js/model.js', 'js/stats.js', 'js/store.js', 'js/theme.js', 'js/today.js', 'js/ui.js', 'js/xp.js',

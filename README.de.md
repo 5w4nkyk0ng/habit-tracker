@@ -14,7 +14,7 @@ Behalte bei, was dir guttut, und lass weg, was du loswerden willst. Läuft im Br
 - **Faire Zählung.** Heute bleibt offen, bis der Tag vorbei ist. Erst dann zählt ein fehlendes Häkchen als nicht geschafft oder als Rückfall. Vergangene Tage kannst du nachtragen.
 - **Feste Tage oder Wochenziel.** Täglich, nur an ausgewählten Wochentagen oder x-mal pro Woche an beliebigen Tagen. Ein Wochenziel gilt erst als verpasst, wenn die Woche vorbei ist. Spätere Änderungen schreiben deinen Verlauf nicht um.
 - **Statistik.** Erfolgsquote pro Woche, Monat und Jahr, positive und schlechte Habits getrennt, Kalender, aktuelle und längste Serie pro Habit.
-- **ADHS Mode.** Optional in den Einstellungen. Warme Farben, 10 XP pro Häkchen, die zu deinem Level fliegen, und Level, die jedes Mal etwas mehr brauchen.
+- **ADHS Mode.** Optional in den Einstellungen. Warme Farben, 10 XP pro Häkchen, die zu deinem Level fliegen, eine Level-Up-Explosion und Level, die jedes Mal etwas mehr brauchen.
 - **Anpassbar.** Deutsch und Englisch, hell und dunkel, Wochenbeginn Montag oder Sonntag.
 - **Installierbar und offline.** Auf dem Startbildschirm abgelegt, läuft die App auch ohne Verbindung.
 

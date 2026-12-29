@@ -205,6 +205,17 @@ button:disabled { cursor: default; opacity: 0.4; }
 .xp-spark:nth-of-type(even) { background: var(--bad-mark); }
 .xp-label { font-weight: 600; color: var(--good-ink); white-space: nowrap; }
 
+.levelup { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.levelup > * { grid-area: 1 / 1; }
+.levelup-veil { width: 100%; height: 100%; background: var(--page); }
+.levelup-number { padding: 0 0.15em; font-size: min(18rem, 48vw); line-height: 1; font-weight: 600; color: var(--button); font-variant-numeric: tabular-nums; }
+.levelup-number.new { color: var(--good-ink); }
+.levelup-label { margin-bottom: min(24rem, 66vw); font-size: 2rem; font-weight: 500; color: var(--text-2); }
+.levelup-ring { width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, transparent 52%, var(--good-mark) 70%, transparent 71%); }
+.levelup-spark { width: 14px; height: 14px; border-radius: 50%; background: var(--good-mark); }
+.levelup-spark:nth-of-type(3n) { background: var(--bad-mark); }
+.levelup-spark:nth-of-type(3n + 1) { background: var(--button); }
+
 main { padding-block: 32px 96px; animation: enter 300ms var(--ease) backwards; }
 .notice {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
